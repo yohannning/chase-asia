@@ -1,0 +1,29 @@
+# Share of the floor area of AC-owning households that is cooled (c), by country.
+# Used by scripts/build_inputs.py (cap_input_full.csv, upc.csv) and, through
+# cap_input_full.csv, by analysis/02_electricity/build.py:
+#   E = Q x floor_m2 x ac_penetration x c / COP_stock
+# Values are those of the submitted manuscript . Group defaults:
+#   0.30  Southeast Asia (room units in a few rooms)
+#   0.578 South Asia, Mongolia and Taiwan
+# Country values for China, India, Japan and Korea were calibrated to published
+# national estimates of residential cooling electricity (Supplementary Note S7).
+c:
+  BGD: 0.578
+  BTN: 0.578
+  CHN: 0.584
+  IDN: 0.3
+  IND: 0.633
+  JPN: 0.64
+  KHM: 0.3
+  KOR: 0.625
+  LAO: 0.3
+  LKA: 0.578
+  MNG: 0.578
+  MYS: 0.3
+  NPL: 0.578
+  PAK: 0.578
+  PHL: 0.3
+  THA: 0.3
+  TLS: 0.3
+  TWN: 0.578
+  VNM: 0.3

@@ -1,0 +1,31 @@
+# Physical constants and fixed technical parameters of the cooling-load model.
+
+air:
+  rho: 1.15            # dry-air density [kg/m3]
+  cp: 1005.0           # specific heat of dry air [J/(kg K)]
+  h_fg: 2450000.0      # latent heat of vaporization [J/kg]
+
+building:
+  h_ceil: 2.8          # ceiling height [m]
+  n_div: 30.0          # n50 -> natural infiltration divisor (ACH_inf = n50 / n_div)
+
+  wwr_by_class:        # window-to-wall ratio by height-class archetype
+    low: 0.25
+    mid: 0.30
+    high: 0.40
+
+roof:
+  r_se: 0.04          # exterior surface resistance [m2 K/W], ISO 6946
+  eps_dr: 63.0        # horizontal sol-air longwave correction [W/m2], ASHRAE Fundamentals
+
+cooling:
+  c_q: 0.024           # W·day/m2 -> kWh/m2 (24/1000)
+  t_sp: 24.0           # indoor cooling set-point [degC]
+  # ASHRAE 55 graphical comfort-zone upper limit (55-2010/2013/2017;
+  # interpretation IC55-2010-1), kg/kg dry air.
+  w_in: 0.012
+  f_ori: 0.5           # horizontal -> effective incident solar conversion on windows
+  # Occupant heat: Engineering ToolBox (metabolic heat gain).
+  occupant:
+    total_w: 100.0
+    latent_w_by_tsp: {24: 33.0, 26: 40.0, 28: 50.0}

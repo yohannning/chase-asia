@@ -1,0 +1,104 @@
+base_year: 2020
+reference_year: 2022
+end_year: 2100
+lifetime:
+  mean_years: 8.0
+  life_2020: 10.0
+  weibull_shape: 2.0
+  weibull_delay_years: 0.2
+  history_max_age: 40
+  history:
+    source: penetration
+    start_year: 2010
+    step_years: 2
+  historic_sales_growth:
+    default: 0.0
+    overrides: {}
+capacity:
+  reference_kw: 3.5
+scenarios:
+  A0:
+    cop: A0
+    refrigerant: R0
+    life_2030: 10.0
+    recovery: base
+    early_replacement: false
+  A1:
+    cop: A1
+    refrigerant: R1
+    life_2030: 10.0
+    recovery: base
+    early_replacement: false
+  A2:
+    cop: A2
+    refrigerant: R2
+    life_2030: 15.0
+    recovery: path
+    early_replacement: false
+  A3:
+    cop: A3
+    refrigerant: R2
+    life_2030: 15.0
+    recovery: path
+    early_replacement: true
+efficiency:
+  historic_growth: 0.015
+  autonomous_growth: 0.01
+  cop_targets:
+    2030: 6.0
+    2040: 7.5
+  cop_max: 9.0
+  policy_delay: 10
+refrigerant:
+  low_gwp_year: 2040
+  low_gwp_ramp_years: 3
+  low_gwp_target_mix:
+    R290: 0.9
+    R32: 0.1
+  recovery_path:
+    2032: 0.2
+    2040: 0.5
+    2050: 0.8
+  early_replacement:
+    start_year: 2040
+    cap_share: 0.03
+    refrigerants:
+    - R22
+    - R410A
+    recovery: 0.9
+  base_rates:
+    initial_leak: 0.005
+    operating_leak: 0.02
+    eol_remaining: 0.8
+    recovery: 0.2
+regions:
+  CJK:
+  - CHN
+  - JPN
+  - KOR
+  - TWN
+  - MNG
+  - PRK
+  SA:
+  - IND
+  - BGD
+  - PAK
+  - LKA
+  - NPL
+  - BTN
+  - AFG
+  - MDV
+  ASEAN:
+  - BRN
+  - IDN
+  - KHM
+  - LAO
+  - MMR
+  - MYS
+  - PHL
+  - SGP
+  - THA
+  - TLS
+  - VNM
+penetration:
+  extrapolation: hold_last

@@ -1,0 +1,21 @@
+# Python >= 3.10
+numpy>=1.24
+pandas>=2.0
+xarray>=2023.1
+netCDF4>=1.6
+dask[array]>=2023.1
+PyYAML>=6.0
+geopandas>=0.14
+shapely>=2.0
+pyproj>=3.5
+rasterio>=1.3
+rioxarray>=0.15
+affine>=2.4
+openpyxl>=3.1        # AR6 metadata workbook (analysis/03_emissions/build_ef.py)
+psutil>=5.9          # memory guard in the grid runner
+requests>=2.31
+matplotlib>=3.7
+mpltern>=1.0         # ternary plots (analysis/10_figures)
+pillow>=10.0
+pytest>=7.4
+# Fig. 1 and 2 schematics: Node.js + playwright (analysis/10_figures/schematic/preview/hires1000.js)

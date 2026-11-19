@@ -1,0 +1,95 @@
+# AC equipment cohort module (docs/equipment.md).
+# (a) = modelling assumption; (v) = value taken from a source. See Supplementary Note S6.
+
+base_year: 2020          # first simulated year; earlier sales are back-cast
+reference_year: 2022     # Global Cooling Pledge baseline year
+end_year: 2100
+
+lifetime:
+  # Delayed (three-parameter) Weibull, S(a) = exp(-((a - delay)/scale)^shape),
+  # as in CLASP Mepsy AC Technical Appendix (2025), which takes shape 2 and
+  # delay 0.2 from LBNL (Lutz et al. 2011, OSTI 1182737) and a 3.5 kW AC
+  # lifetime of 8 yr. Here 8.0 yr is the mean, giving
+  # scale = (8.0 - 0.2) / Gamma(1.5) = 8.80 yr. (Mepsy calls alpha = 8 the
+  # "lifetime"; if 8 were the scale, the mean would be 7.29 yr.)
+  mean_years: 8.0            # vintages before 2020
+  # (v/a) mean lifetime by vintage: 2020-2029 10 yr in all scenarios (Hu et al.
+  # 2023 reference, mean 10 yr); 2030+ from scenarios.<A>.life_2030
+  # (15 yr in A2/A3, Hu et al. 2023 "long+"; 10 yr in A0/A1).
+  life_2020: 10.0
+  weibull_shape: 2.0
+  weibull_delay_years: 0.2
+  history_max_age: 40
+  # Spin-up 2010-2020: stock N(t) = N(2020) F(t) pi(t) / (F(2020) pi(2020)),
+  # with v3 historical penetration (2-year grid 2010, 2012, ..., 2020,
+  # interpolated; 2019 = 2020 in v3), annual floor area F(t) from
+  # history_floor_csv, and c fixed; sales = stock increase + retirements.
+  # Rows before base_year are flagged spin_up.
+  history:
+    source: penetration
+    start_year: 2010
+    step_years: 2
+  # Sales growth before 2010, only to split the 2010 stock over earlier
+  # vintages. Set to 0 (steady state): with the 8-yr lifetime and the
+  # 2010-2020 spin-up its effect on 2020 is < 1 % (COP and emissions,
+  # tested 0 vs 5 %/yr).
+  historic_sales_growth:
+    default: 0.0
+    overrides: {}
+
+capacity:
+  reference_kw: 3.5      # (v) 3.5 kW reference unit as in CLASP Mepsy (2025); one mono-split
+  # Unit capacity of a cohort = reference_kw x design-load index of its year
+  # (index = 1 unless a design-load CSV is supplied via --design-load-csv).
+
+# Bundled AC equipment + refrigerant scenarios (A0-A3). Each level sets the
+# new-sales COP path, the new-sales refrigerant mix (R levels below), the
+# lifetime of 2030+ vintages, the end-of-life recovery path and early
+# replacement (Supplementary Note S6).
+scenarios:
+  A0: {cop: A0, refrigerant: R0, life_2030: 10.0, recovery: base, early_replacement: false}  # Current
+  A1: {cop: A1, refrigerant: R1, life_2030: 10.0, recovery: base, early_replacement: false}  # BaU
+  A2: {cop: A2, refrigerant: R2, life_2030: 15.0, recovery: path, early_replacement: false}  # Pledge
+  A3: {cop: A3, refrigerant: R2, life_2030: 15.0, recovery: path, early_replacement: true}   # A2 + early replacement
+
+efficiency:              # rated seasonal COP of new sales (ISO 16358 CSPF)
+  historic_growth: 0.015     # (a) back-cast improvement before the pre-reform anchor
+  autonomous_growth: 0.01    # (a) A1 improvement per year after 2022
+  # (v/a) A2/A3 absolute targets: 6.0 in 2030 (Global Cooling Pledge +50 % on a
+  # ~4.0 2022 new-sales average; IEA NZE 2030 MEPS 5-6.5 W/W; IEA SEA SDS ~6.0);
+  # 7.5 in 2040 (IEA Future of Cooling in SEA 2019 SDS ~8.0, lowered for hot
+  # climates). Linear from the country 2022 value; held after 2040; never below A1.
+  cop_targets: {2030: 6.0, 2040: 7.5}
+  cop_max: 9.0               # (v/a) best available technology, ISO CSPF ~9 (Shah et al. 2021; Park & Shah 2022)
+
+refrigerant:             # new-sales mix levels used by the A scenarios
+  low_gwp_year: 2030         # (a) R2/R3: first year of GWP<150 new sales
+  low_gwp_ramp_years: 3      # (a) new-sales share 1/3 (2030), 2/3 (2031), full (2032)
+  # (v/a) Target new-sales mix of the low-GWP transition (A2/A3): 90 % R290 and
+  # 10 % R32 kept for units above the IEC 60335-2-40 flammable-charge limits;
+  # cf. Hu et al. (2023) low-GWP case, R32 or R290 = 90 % of ACs by 2060.
+  low_gwp_target_mix: {R290: 0.9, R32: 0.1}
+  # (v/a) A2/A3 normal end-of-life recovery: 0.2 (2022) -> 0.5 (2030) -> 0.8 (2040),
+  # linear, held after 2040 (Japan business-use ~40 %, METI FY2021; Hu et al. 2023
+  # mitigation 90 % by 2060). A0/A1 keep base_rates.recovery.
+  recovery_path: {2022: 0.2, 2030: 0.5, 2040: 0.8}
+  # (a) A3 early replacement of in-service high-GWP units, oldest first.
+  early_replacement:
+    start_year: 2030
+    cap_share: 0.03           # of total stock per year (sensitivity 0.01, 0.05)
+    refrigerants: [R22, R410A]
+    recovery: 0.9             # (v/a) Hu et al. (2023) mitigation case (recycle 0.5 + destroy 0.4)
+  base_rates:
+    initial_leak: 0.005      # (v) initial charge leak, earlier refrigerant model input
+    operating_leak: 0.02     # (v) MoE Japan GHG inventory 2.F.1 household AC, operation 2 %/yr; within IPCC 2006 GL Vol.3 Table 7.9 range 1-10 %/yr
+    eol_remaining: 0.8       # (v) charge remaining at end of life, earlier refrigerant model input
+    recovery: 0.2            # (v) end-of-life recovery, earlier refrigerant model input
+
+regions:                 # refrigerant reference trajectories by region
+  CJK: [CHN, JPN, KOR, TWN, MNG, PRK]
+  SA: [IND, BGD, PAK, LKA, NPL, BTN, AFG, MDV]
+  ASEAN: [BRN, IDN, KHM, LAO, MMR, MYS, PHL, SGP, THA, TLS, VNM]
+
+penetration:
+  # Years after the last supplied penetration year hold its value (a).
+  extrapolation: hold_last

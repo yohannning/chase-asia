@@ -1,0 +1,12 @@
+# Copy to paths.local.yaml and edit.
+# Absolute paths recommended; relative paths use this YAML file's directory.
+# ADVCCR_PATHS selects another YAML; ADVCCR_OUT overrides out_root.
+# ADV_OUT is the legacy override (ADVCCR_OUT takes precedence).
+out_root: /replace/with/model-output       # grid runs of the load model (large .nc files)
+climate_root: /replace/with/ISIMIP3b       # ISIMIP3b daily climate root (tas, huss, rsds)
+gpkg: /replace/with/country.gpkg           # GADM 4.1 country boundaries
+rho_nc: /replace/with/rho_dry_air_0p5.nc   # 0.5 deg dry-air density
+# Optional:
+# population_dir: /replace/with/population
+# ar6_dir: /replace/with/AR6-CSVs   # default data/processed/ar6_asia (Asian AR6 subset, included)
+# results_root: /replace/with/results   # default results/ in the repository (post-processing results)

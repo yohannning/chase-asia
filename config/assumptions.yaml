@@ -1,0 +1,100 @@
+# Model assumptions. Authoritative parameter values referenced by docs/*.md.
+
+lifetime:
+  # Residential building expected lifetime [years]. Constant over time.
+  default: 30.0
+  overrides:
+    JPN: 35.0
+    TWN: 35.0
+  # Renovated cohorts use the same country lifetime; age restarts at the
+  # renovation vintage.
+  n_sd: 3.0            # sigma = lifetime / n_sd
+
+vintage:
+  # Structural vintage classes (v) and representative construction years.
+  # Classes follow asia_residential_vintage_share.csv; future decades are
+  # created by new construction (new_vintage(t) = decade class containing t).
+  representative_year:
+    before1970: 1965
+    1970s: 1975
+    1980s: 1985
+    1990s: 1995
+    2000s: 2005
+    2010s: 2015
+  # future decade classes (2020s, 2030s, ...) use mid-decade year (e.g. 2025)
+
+renovation:
+  # rr_annual [1/yr], alpha_max [0-1] (alpha_max = diversion share kappa);
+  # GLOBUS-based values (docs/stock_dynamic.md 2.4). Default run: Baseline.
+  default_scenario: Baseline
+  step_years: 5
+  # Minimum years before a renovated (rv != original) floor area becomes
+  # eligible for repeat renovation (MARU/GLOBUS renovation_cycle).
+  renovation_cycle: 25
+  scenarios:
+    Baseline:
+      # GLOBUS-based avoided-demolition renovation.
+      default: {rr_annual: 0.0, alpha_max: 0.0}
+      overrides:
+        CHN: {rr_annual: 0.0, alpha_max: 0.140}
+        JPN: {rr_annual: 0.0, alpha_max: 0.375}
+        KOR: {rr_annual: 0.0, alpha_max: 0.373}
+    TEP:
+      default: {rr_annual: 0.020, alpha_max: 1.0}   # ASEAN
+      overrides:
+        CHN: {rr_annual: 0.025, alpha_max: 1.0}
+        JPN: {rr_annual: 0.025, alpha_max: 1.0}
+        KOR: {rr_annual: 0.025, alpha_max: 1.0}
+        IND: {rr_annual: 0.0125, alpha_max: 0.625}
+    # (a) Assumed technical maximum: 3 %/yr (1.5x IEA NZE >2 %/yr;
+    # current renovation is about 1 %/yr).
+    # https://www.iea.org/reports/renovation-of-near-20-of-existing-building-stock-to-zero-carbon-ready-by-2030-is-ambitious-but-necessary
+    TC: {rr_annual: 0.03, alpha_max: 1.0, start_year: 2030, before: S1}
+  # Scenario ladder mapping: stock-dynamics renovation params per
+  # grid scenario. S1 = GLOBUS BAU (Baseline), S2-S4 = GLOBUS TEP. Scenario
+  # differences beyond rates come from assigned performance (docs/scenarios.md).
+  # U-only variants (suffix U) keep the rates of their base scenario.
+  scenario_params:
+    S1: Baseline
+    S2: TEP
+    S3: TEP
+    S4: TEP
+    TC: TC
+    S1U: Baseline
+    S2U: TEP
+    S3U: TEP
+    S4U: TEP
+    TCU: TC
+
+building:
+  housing_type:
+    enabled: false
+    # null: Foong Gross 2020 single/multi shares for every construction year.
+    # Optional constant override, e.g. {single: 0.4, multi: 0.6}.
+    new_build_shares: null
+
+
+scenario:
+  # Airtightness gain from window replacement (windows are a main infiltration path); WN variants only.
+  retrofit_window_n50_share: 0.5
+  coverage:
+    KOR: {start_value: 0.65}
+    JPN: {start_value: 1.0}
+    CHN: {start_value: 1.0}
+    IND: {start_value: 0.0, end_value: 1.0, start_year: 2026, end_year: 2037}
+    SGP: {start_value: 1.0}
+    ASEAN5:
+      by_type: {single: 0.0, multi: 1.0}
+    proxy:
+      start_value: 0.0
+      rationale: "unverified residential code coverage; no policy inheritance"
+  s2_packages:
+    CHN: P3  # National approximation; may overstate southern retrofits.
+  sgp_advanced_share: 0.8
+  uncovered:
+    IND: {u_wall: 1.4, u_roof: 1.8, u_window: 5.3, shgc: 0.70}
+  # Base scenarios whose cooling-dominated retrofits also improve n50 (P2 -> P2N),
+  # floored by retrofit_n50_cap_cooling: no airtightness requirement exists in
+  # India/ASEAN codes, so S1-S2 keep policy facts; normative S3-S4 tighten
+  # envelopes that are closed under AC. [] disables the n50 retrofit.
+  cooling_dominated_n50_retrofit: [S3, S4]

@@ -1,0 +1,22 @@
+# Local settings and caches
+/config/paths.local.yaml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Data, outputs and internal material (code-only release)
+/data/
+/results/
+/output/
+/legacy/
+/docs/
+/feedback/
+/trash/
+/_to_delete/
+/.agents/
+/building_model_initial_development_plan.md
+
+# Backups and large data formats
+*.bak*
+*.nc
+*.parquet
